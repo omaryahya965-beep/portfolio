@@ -1,0 +1,191 @@
+html {
+  scroll-padding-top: calc(var(--header) + 1.5rem);
+  -webkit-text-size-adjust: 100%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}
+[lang] { font-family: var(--body-font); }
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--body-font);
+  font-size: 1.0625rem;
+  line-height: var(--text-leading);
+  font-synthesis: none;
+  overflow-x: clip;
+}
+/* Arabic letters are smaller at the same size, so running text is set a step larger. */
+[lang="ar"] body { font-size: 1.0625rem; }
+@media (min-width: 1000px) { [lang="ar"] body { font-size: 1.125rem; } }
+main { display: block; outline: none; }
+bdi { unicode-bidi: isolate; }
+p { text-wrap: pretty; }
+strong, b { font-weight: 600; }
+h1, h2, h3 { text-wrap: balance; line-height: 1.25; }
+[lang="ar"] :is(h1, h2, h3) { line-height: 1.5; }
+::selection { background: var(--signal); color: var(--signal-ink); }
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+  border-radius: 3px;
+}
+
+.wrap { width: 100%; max-width: var(--page); margin-inline: auto; padding-inline: var(--gutter); }
+/* An icon never grows or shrinks with its button. The SVG has the same size in its own attributes. */
+.icon { flex: none; width: 1.125rem; height: 1.125rem; max-width: none; }
+.tool .icon, .viewer-step .icon { width: 1.375rem; height: 1.375rem; }
+
+/* Quick double taps on a control must not zoom the page on iPhones. Pinching still zooms. */
+:is(a, button, summary, label, input, textarea) { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.icon-flip:dir(rtl) { transform: scaleX(-1); }
+.note { color: var(--ink-2); font-size: var(--small); }
+
+.display {
+  font-family: var(--display-font); font-stretch: var(--display-width);
+  font-weight: var(--display-weight);
+  letter-spacing: var(--display-track);
+  line-height: var(--display-leading);
+  font-size: clamp(2.25rem, 6.4vw, 5.5rem);
+}
+
+.skip {
+  position: fixed;
+  inset-block-start: 0.75rem;
+  inset-inline-start: 0.75rem;
+  z-index: 60;
+  padding: 0.75rem 1rem;
+  background: var(--signal);
+  color: var(--signal-ink);
+  font-weight: 600;
+  border-radius: 4px;
+  transform: translateY(-200%);
+}
+.skip:focus { transform: none; }
+
+/* Links in running text. The underline is the affordance, the colour stays readable. */
+.prose a, .evidence-text a, .hero-links a, .footer-links a, .archive a, .job-head a, .skills a,
+.principle-list a, .form-problem a, .case-next p a, .more, .end-mail a {
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 0.22em;
+  text-decoration-color: color-mix(in srgb, currentColor 55%, transparent);
+}
+@media (hover: hover) { :is(.prose, .evidence-text, .hero-links, .footer-links, .archive, .job-head, .skills, .principle-list, .form-problem, .case-next p, .end-mail) a:hover, .more:hover {
+  text-decoration-thickness: 3px;
+  text-decoration-color: currentColor;
+} }
+.more { display: inline-flex; align-items: center; gap: 0.5rem; font-weight: 600; min-height: 2.75rem; }
+
+.button-row { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; }
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  min-height: 3rem;
+  padding: 0.6rem 1.15rem;
+  border: 1.5px solid transparent;
+  border-radius: 4px;
+  font-weight: 600;
+  font-size: 1rem;
+  line-height: 1.25;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.15s, border-color 0.15s, translate 0.1s;
+}
+/* The press is a small drop, the same with a finger, a mouse and a keyboard. */
+.button:active { translate: 0 1px; }
+.button-signal:active { background: #f0b20e; }
+.button-quiet:active { background: color-mix(in srgb, var(--ink) 14%, transparent); }
+.button-ink:active { background: #2b3746; }
+.tool:active { background: color-mix(in srgb, currentColor 18%, transparent); }
+:is(.more, .hero-links a, .footer-links a, .principle-list a, .end-mail a, .job-head a, .fold-out > summary):active { opacity: 0.65; }
+.button-signal { background: var(--signal); color: var(--signal-ink); }
+@media (hover: hover) { .button-signal:hover { background: #ffd255; } }
+.button-signal[aria-disabled="true"] { cursor: progress; background: #ffd97a; }
+.button-quiet { border-color: var(--line-strong); color: var(--ink); }
+@media (hover: hover) { .button-quiet:hover { border-color: var(--ink); background: color-mix(in srgb, var(--ink) 9%, transparent); } }
+.button-ink { background: var(--ink); color: #fff; }
+@media (hover: hover) { .button-ink:hover { background: #2b3746; } }
+
+.tool {
+  display: inline-grid;
+  place-items: center;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  border-radius: 4px;
+  cursor: pointer;
+}
+@media (hover: hover) { .tool:hover { background: color-mix(in srgb, currentColor 12%, transparent); } }
+.tool-text { padding-inline: 0.65rem; font-weight: 600; font-size: var(--small); }
+
+/* A small station: the only place a ring is used outside the line itself. */
+.status { display: flex; gap: 0.6rem; font-weight: 600; line-height: 1.4; }
+.status::before {
+  content: "";
+  flex: none;
+  width: 0.8rem;
+  height: 0.8rem;
+  margin-block-start: 0.3rem;
+  border: 3px solid var(--signal);
+  border-radius: 50%;
+}
+
+.chips { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.chip {
+  min-height: 2.75rem;
+  padding: 0.4rem 0.95rem;
+  border: 1.5px solid var(--line-strong);
+  border-radius: 4px;
+  font-weight: 600;
+  font-size: var(--small);
+  cursor: pointer;
+}
+@media (hover: hover) { .chip:hover { border-color: var(--ink); } }
+.chip[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+
+.plain-list { display: grid; gap: 0.7rem; }
+.plain-list li { position: relative; padding-inline-start: 1.4rem; }
+.plain-list li::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: 0;
+  inset-block-start: calc(0.5lh - 1px);
+  width: 0.8rem;
+  height: 3px;
+  background: var(--signal);
+}
+
+/* A native disclosure in the style of the page. */
+.fold-out > summary { display: flex; align-items: center; gap: 0.75rem; min-height: 3rem; padding-block: 0.6rem; font-weight: 600; line-height: 1.4; cursor: pointer; list-style: none; }
+.fold-out > summary::-webkit-details-marker { display: none; }
+.fold-out > summary::after { content: ""; flex: none; width: 0.55rem; height: 0.55rem; margin-inline-start: auto; border: solid currentColor; border-width: 0 2px 2px 0; transform: translateY(-25%) rotate(45deg); transition: transform 0.15s; }
+.fold-out[open] > summary::after { transform: translateY(25%) rotate(225deg); }
+@media (hover: hover) { .fold-out > summary:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.22em; } }
+
+.facts { display: grid; gap: 1rem 2rem; align-content: start; }
+.facts dt { color: var(--ink-2); font-size: var(--small); }
+.facts dd { font-weight: 600; line-height: 1.45; }
+
+@keyframes spin { to { transform: rotate(1turn); } }
+.spin { animation: spin 1s linear infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .spin { animation-duration: 3s; }
+  *, ::before, ::after { transition: none !important; }
+}
+
+/* Parts below the first screen, skipped until the script in lib/fold.ts gets to them. */
+[data-fold~="1"] .fold-1,
+[data-fold~="2"] .fold-2,
+[data-fold~="3"] .fold-3,
+[data-fold~="4"] .fold-4,
+[data-fold~="5"] .fold-5,
+[data-fold~="6"] .fold-6,
+[data-fold~="7"] .fold-7,
+[data-fold~="8"] .fold-8,
+[data-fold~="9"] .fold-9,
+[data-fold~="10"] .fold-10,
+[data-fold~="11"] .fold-11,
+[data-fold~="12"] .fold-12 { content-visibility: auto; contain-intrinsic-block-size: auto 40rem; }

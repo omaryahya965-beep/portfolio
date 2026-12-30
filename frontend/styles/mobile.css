@@ -1,0 +1,72 @@
+/*
+ * Phones and tablets. Everything here is for screens under 1000 px, where the page has its own composition.
+ */
+
+/* ---------- The home page below the hero ---------- */
+@media (max-width: 999px) {
+  :root { --section: 3.75rem; }
+  .evidence-grid { gap: 1.75rem; padding-block: 2.75rem; }
+  .evidence-text { gap: 0.8rem; font-size: 1.1875rem; line-height: 1.4; }
+  .facts-short { grid-template-columns: 1fr 1fr; gap: 1rem 1.25rem; padding-block-start: 1.25rem; border-block-start: 1px solid var(--line); }
+  .facts-short > :first-child { grid-column: 1 / -1; }
+  .work-head { padding-block: 3rem 1.75rem; }
+  .section-head { margin-block-end: 1.5rem; }
+
+  /* One project: name, picture, words, actions. The picture comes first because it says the most. */
+  .panel { padding-block: 2.5rem; }
+  .panel-grid { grid-template-columns: minmax(0, 1fr); gap: 1.1rem; justify-items: start; }
+  .panel .panel-copy { display: contents; }
+  .panel-name { order: 1; }
+  .panel-grid > :is(.panel-shot, .panel-pair, .panel-phone) { order: 2; }
+  .panel-pair { width: 100%; }
+  .panel-summary { order: 3; font-size: 1.0625rem; line-height: 1.5; max-width: 36rem; }
+  [lang="ar"] .panel-summary { line-height: 1.75; }
+  .panel .status { order: 4; }
+  .panel .bench { order: 5; }
+  .panel .mini-line { order: 6; width: 100%; }
+  .panel .button-row { order: 7; width: 100%; margin-block-start: 0.35rem; }
+
+  /* Screens run off the edge of the page, and show a part that can be read. */
+  .panel-shot { width: calc(100% + var(--gutter)); aspect-ratio: 4 / 3; object-fit: cover; object-position: 0 0; border-start-end-radius: 0; border-end-end-radius: 0; box-shadow: 0 1rem 2.5rem -1rem rgb(0 0 0 / 0.5); }
+  .mini-line { gap: 1.1rem; }
+  .mini-line p { font-weight: 400; }
+}
+/* Tablets: the taxi line fills the space beside the phone and stays clear of the text. */
+@media (min-width: 640px) and (max-width: 999px) {
+  .panel-map { inset-block: 7rem auto; inset-inline: 22.5rem 2rem; height: 30rem; opacity: 1; }
+}
+
+@media (max-width: 639px) {
+  .panel .button-row { gap: 0.5rem; }
+  .panel .button-row .button { flex: 1 1 auto; padding-inline: 0.7rem; font-size: 0.9375rem; }
+  .panel .button-row .button .icon { display: none; }
+
+  /* The taxi app stands in the panel like a phone on a table. */
+  .panel[data-tone="wasel"] { padding-block-end: 2.5rem; }
+  .panel-phone { width: 11.5rem; aspect-ratio: 9 / 13; object-fit: cover; object-position: top; border-width: 4px; border-radius: 1.25rem; justify-self: center; }
+  .panel-map { inset: 3.5rem 0 auto; height: 24rem; opacity: 0.85; }
+
+  .job { padding-block: 1rem; gap: 0.3rem; }
+  .job-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 0.75rem; }
+  .job-head h3 { font-size: 1.1875rem; }
+  .job-head p { font-weight: 400; color: var(--ink-2); }
+  .job-setting span { display: inline; }
+  .job-setting > :last-child { margin-inline-start: 0.4rem; white-space: nowrap; }
+
+  .recognition { gap: 1rem; }
+  .recognition-win > svg { width: 2.25rem; height: 2.25rem; margin-block-end: 0.25rem; }
+  .recognition-event { padding: 0; overflow: clip; }
+  .recognition-event .event-card { gap: 1rem; padding-block-end: 1.25rem; }
+  .recognition-event .event-card > :not(.event-pictures, dialog) { margin-inline: 1.25rem; }
+  .event-pictures { height: 13.5rem; gap: 3px; }
+  .recognition-event .event-pictures img { border-radius: 0; }
+  .recognition-list { margin-block-start: 1.25rem; }
+  .recognition-list li { padding-block: 0.9rem; }
+
+  .principle-list { gap: 1.5rem; }
+  .principle-list h3 { font-size: 1.1875rem; margin-block-end: 0.25rem; }
+  .direct { width: 100%; }
+}
+@media (max-width: 639px) {
+  .footer-links { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; width: 100%; margin-inline-start: 0; }
+}
