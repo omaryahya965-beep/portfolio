@@ -1,0 +1,24 @@
+/*
+ * Archivo as two small files instead of the 90 KB file with both axes: text (weights 400-800, normal width)
+ * and display (weight 800, 125% width). The root layout preloads the ones a page needs.
+ * They hold only the characters the site uses: ASCII, é ü ö ° « » – — ‘ ’ “ ” • … → ← ↑ ↓ − × · © ™ €.
+ * A test fails when the content needs another one. The files then have to be cut again from Google's Archivo.
+ * They are cached for a year, so give a changed file a new name.
+ */
+@font-face { font-family: Archivo; font-weight: 400 800; font-stretch: 100%; font-display: swap; src: url("/fonts/archivo-text.woff2") format("woff2"); }
+@font-face { font-family: Archivo; font-weight: 800; font-stretch: 125%; font-display: swap; src: url("/fonts/archivo-display.woff2") format("woff2"); }
+
+/* Arial sized to the same line lengths, so the swap does not move the page. Latin only: Arial would also claim the Arabic text. */
+@font-face { font-family: "Archivo Fallback"; font-weight: 400 599; font-stretch: 100%; src: local("Arial"); size-adjust: 98.9%; ascent-override: 88.8%; descent-override: 21.3%; line-gap-override: 0%; unicode-range: U+0000-024F, U+2000-22FF; }
+@font-face { font-family: "Archivo Fallback"; font-weight: 600 800; font-stretch: 100%; src: local("Arial Bold"), local("Arial-BoldMT"); size-adjust: 99.1%; ascent-override: 88.6%; descent-override: 21.2%; line-gap-override: 0%; unicode-range: U+0000-024F, U+2000-22FF; }
+@font-face { font-family: "Archivo Fallback"; font-weight: 800; font-stretch: 125%; src: local("Arial Bold"), local("Arial-BoldMT"); size-adjust: 129.9%; ascent-override: 67.6%; descent-override: 16.2%; line-gap-override: 0%; unicode-range: U+0000-024F, U+2000-22FF; }
+
+/*
+ * Arabic. Alexandria (500-700) for the name, headings and project titles, IBM Plex Sans Arabic for everything else.
+ * Both are cut to the Arabic letters, marks, digits and punctuation. Latin words inside Arabic text use Archivo.
+ * The Plex cuts are called "Portfolio Arabic", because its licence keeps the name Plex for unmodified files.
+ */
+@font-face { font-family: "Portfolio Arabic"; font-weight: 400; font-display: swap; src: url("/fonts/arabic-text-400.woff2") format("woff2"); unicode-range: U+0020-0040, U+005B-0060, U+00A0, U+00AB, U+00BB, U+00D7, U+0600-06FF, U+2010-2026; }
+@font-face { font-family: "Portfolio Arabic"; font-weight: 600; font-display: swap; src: url("/fonts/arabic-text-600.woff2") format("woff2"); unicode-range: U+0020-0040, U+005B-0060, U+00A0, U+00AB, U+00BB, U+00D7, U+0600-06FF, U+2010-2026; }
+@font-face { font-family: Alexandria; font-weight: 500 700; font-display: swap; src: url("/fonts/arabic-display.woff2") format("woff2"); unicode-range: U+0020-0040, U+005B-0060, U+00A0, U+00AB, U+00BB, U+00D7, U+0600-06FF, U+2010-2026; }
+@font-face { font-family: "Arabic Fallback"; src: local("Arial"); size-adjust: 101.17%; ascent-override: 107.25%; descent-override: 41.02%; line-gap-override: 0%; unicode-range: U+0600-06FF; }

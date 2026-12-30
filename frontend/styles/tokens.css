@@ -1,0 +1,124 @@
+/*
+ * One accent for the whole site: the yellow of a Palestinian shared taxi.
+ * It marks the line, its stations and the main button, and nothing else.
+ */
+:root {
+  --signal: #ffc220;
+  --signal-ink: #121a24;
+
+  --paper: #edf0f3;
+  --surface: #ffffff;
+  --ink: #121a24;
+  --ink-2: #465364;
+  --line: #c8d0d9;
+  --line-strong: #7c8998;
+  --bar-muted: #95a2b1;
+  --error: #a92318;
+  --focus: #121a24;
+  --slate: #3f5470;
+  --slate-light: #5a7191;
+  --slate-deep: #33465f;
+
+  /* 1 when the text runs to the right, -1 for Arabic */
+  --dir: 1;
+  --gutter: clamp(1.125rem, 4vw, 4rem);
+  --rail-gap: clamp(1.5rem, 6vw, 5.5rem);
+  --page: 96rem;
+  /* Distance from the screen edge to the content, usable inside any full-width element. */
+  --edge: max(var(--gutter), calc((100% - var(--page)) / 2 + var(--gutter)));
+  --track: 4px;
+  --bend: 1.75rem;
+  --header: 3.5rem;
+  --stop: 1.125rem;
+  --section: clamp(4.5rem, 9vw, 9rem);
+
+  --body-font: Archivo, "Archivo Fallback", "Segoe UI", Tahoma, sans-serif;
+  --display-font: inherit;
+  --small: 0.9375rem;
+  --medium: 600;
+  --display-width: 125%;
+  --display-weight: 800;
+  --display-track: -0.03em;
+  --display-leading: 1.02;
+  --text-leading: 1.6;
+
+  color-scheme: light;
+}
+
+@media (min-width: 1000px) {
+  :root {
+    --track: 6px;
+    --bend: 3.5rem;
+    --header: 4.5rem;
+    --stop: 1.625rem;
+  }
+}
+
+[data-theme="dark"] {
+  --paper: #0e141c;
+  --surface: #17202b;
+  --ink: #e8edf3;
+  --ink-2: #a3b0bf;
+  --line: #2c3947;
+  --line-strong: #6d7c8d;
+  --bar-muted: #5a6979;
+  --error: #ff9d90;
+  --focus: #ffc220;
+  --slate: #26364a;
+  --slate-light: #3b5069;
+  --slate-deep: #1b2838;
+  color-scheme: dark;
+}
+
+[lang="en"] {
+  --body-font: Archivo, "Archivo Fallback", "Segoe UI", Tahoma, sans-serif;
+}
+[lang="ar"] {
+  --dir: -1;
+  --body-font: "Portfolio Arabic", Archivo, "Archivo Fallback", "Arabic Fallback", "Segoe UI", Tahoma, sans-serif;
+  --display-font: Alexandria, "Portfolio Arabic", Archivo, "Archivo Fallback", "Arabic Fallback", "Segoe UI", Tahoma, sans-serif;
+  --small: 1rem;
+  --medium: 400;
+  --display-width: 100%;
+  --display-weight: 600;
+  --display-track: 0;
+  --display-leading: 1.4;
+  --text-leading: 1.85;
+}
+
+/* The language switch on English pages: one Arabic word is not worth a 70 KB download. */
+[lang="en"] [lang="ar"] { --body-font: "Segoe UI", "Geeza Pro", "Noto Sans Arabic", Tahoma, sans-serif; }
+
+/* Full-width colour bands. They redefine the same tokens, so everything inside adapts. */
+[data-band="dark"],
+[data-tone] {
+  --paper: var(--slate);
+  --surface: rgb(255 255 255 / 0.08);
+  --ink: #ffffff;
+  --ink-2: #dbe3ec;
+  --line: rgb(255 255 255 / 0.26);
+  --line-strong: rgb(255 255 255 / 0.62);
+  --focus: #ffc220;
+}
+[data-tone="raqeeb"] { --tone: #0e4a41; --ink-2: #cfe3dd; }
+[data-tone="saleem"] { --tone: #0a231c; --ink-2: #cbd8d0; }
+[data-tone="school"] { --tone: #3d4726; --ink-2: #e2e5d0; }
+[data-tone="medsim"] { --tone: #1b343c; --ink-2: #cfdde1; }
+[data-tone="wasel"] { --tone: #10243a; --ink-2: #cdd8e4; }
+
+[data-theme="dark"] [data-tone="raqeeb"] { --tone: #0b3a33; }
+[data-theme="dark"] [data-tone="saleem"] { --tone: #081c16; }
+[data-theme="dark"] [data-tone="school"] { --tone: #2e361c; }
+[data-theme="dark"] [data-tone="medsim"] { --tone: #152a31; }
+[data-theme="dark"] [data-tone="wasel"] { --tone: #0c1b2c; }
+
+[data-band="signal"],
+.end {
+  --paper: var(--signal);
+  --surface: #ffffff;
+  --ink: #121a24;
+  --ink-2: #2f3947;
+  --line: rgb(18 26 36 / 0.3);
+  --line-strong: rgb(18 26 36 / 0.7);
+  --focus: #121a24;
+}
