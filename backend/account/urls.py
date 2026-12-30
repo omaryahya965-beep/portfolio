@@ -1,8 +1,7 @@
-from django.urls import path, include
+from django.urls import path
 from . import views
 
+# Submission only. Stored messages are read in the Django admin, never through the API.
 urlpatterns = [
-    path('accounts/', views.UserList.as_view(), name='accounts'),
     path('contact/', views.contact, name='contact'),
-
 ]
