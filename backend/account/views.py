@@ -1,51 +1,64 @@
-from django.shortcuts import render
-from .models import UserProfile
-from rest_framework import generics
-from .serializers import UserProfileSerializer
+from django.core.exceptions import ValidationError
+from django.core.validators import validate_email
+from django.db import transaction
+from rest_framework import status
 from rest_framework.decorators import api_view, authentication_classes, permission_classes
 from rest_framework.permissions import AllowAny
-from django.views.decorators.csrf import csrf_exempt
 from rest_framework.response import Response
-from rest_framework import status
 
-class UserList(generics.ListCreateAPIView):
-    queryset = UserProfile.objects.all()
-    serializer_class = UserProfileSerializer
+from .models import UserProfile
 
-@csrf_exempt
+NAME_LIMIT = 100
+EMAIL_LIMIT = 254
+MESSAGE_LIMIT = 5000
+# One address can write again. This keeps its stored text from growing without end.
+STORED_LIMIT = 50000
+
+
+def _text(value):
+    if not isinstance(value, str):
+        return ''
+    # PostgreSQL cannot store null characters or broken Unicode. Without this they end in a server error.
+    return value.encode('utf-8', 'ignore').decode('utf-8').replace('\x00', '').strip()
+
+
+def _refused(message, code=status.HTTP_400_BAD_REQUEST):
+    return Response({'success': False, 'message': message}, status=code)
+
+
 @api_view(['POST'])
 @authentication_classes([])
 @permission_classes([AllowAny])
 def contact(request):
     """
-    Minimal DRF endpoint for contact form submissions.
-    Upserts by email to avoid unique constraint failures.
+    Stores a contact message. The answer is the same for new and known addresses
+    and never contains anything that is stored.
     """
-    name = (request.data.get('name') or '').strip()
-    email = (request.data.get('email') or '').strip().lower()
-    message = (request.data.get('message') or '').strip()
+    data = request.data if hasattr(request.data, 'get') else {}
+    name = _text(data.get('name'))
+    email = _text(data.get('email')).lower()
+    message = _text(data.get('message'))
 
     if not name or not email or not message:
-        return Response({
-            'success': False,
-            'message': 'name, email, and message are required.'
-        }, status=status.HTTP_400_BAD_REQUEST)
+        return _refused('name, email, and message are required.')
+    if len(name) > NAME_LIMIT or len(email) > EMAIL_LIMIT or len(message) > MESSAGE_LIMIT:
+        return _refused('One of the fields is too long.')
+    try:
+        validate_email(email)
+    except ValidationError:
+        return _refused('Enter a valid email address.')
 
-    # Upsert based on unique email
-    user_profile, created = UserProfile.objects.get_or_create(
-        email=email,
-        defaults={'name': name, 'message': message}
-    )
+    with transaction.atomic():
+        profile, created = UserProfile.objects.select_for_update().get_or_create(
+            email=email, defaults={'name': name, 'message': message}
+        )
+        if not created:
+            # Anyone can type someone else's address, so an earlier message is added to, never replaced.
+            sender = '' if name == profile.name else f'{name}:\n'
+            combined = f'{profile.message or ""}\n\n---\n\n{sender}{message}'
+            if len(combined) > STORED_LIMIT:
+                return _refused('Too many messages. Please write by email.', status.HTTP_429_TOO_MANY_REQUESTS)
+            profile.message = combined
+            profile.save(update_fields=['message'])
 
-    if not created:
-        # Update existing record
-        if name:
-            user_profile.name = name
-        user_profile.message = message
-        user_profile.save()
-
-    return Response({
-        'success': True,
-        'message': 'Message saved successfully.' if created else 'Message updated successfully.'
-    }, status=status.HTTP_201_CREATED if created else status.HTTP_200_OK)
-
+    return Response({'success': True, 'message': 'Message received.'}, status=status.HTTP_201_CREATED)

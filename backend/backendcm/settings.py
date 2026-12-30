@@ -1,27 +1,55 @@
 
 import os
+import sys
+from pathlib import Path
+from urllib.parse import urlsplit
 
 import dj_database_url
+from django.core.exceptions import ImproperlyConfigured
+from django.core.management.utils import get_random_secret_key
 from dotenv import load_dotenv
-from pathlib import Path
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
+
+# True only for `manage.py test`.
+TESTING = sys.argv[1:2] == ['test']
+
+# Read before .env on purpose: a production address left in that file is never used.
+DATABASE_URL = os.environ.get('DATABASE_URL', '').strip()
 
 load_dotenv(BASE_DIR / '.env')
 
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
 
-# SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = os.environ.get(
-    'SECRET_KEY', 'django-insecure-)*^@@*bm(9xar*oy1g%nc1j$(zra8tov6y_zwax3-xi7r6vxk3'
-)
+# Off unless it is switched on by name, so a missing variable can never expose debug pages.
+DEBUG = os.environ.get('DEBUG', '').strip().lower() in ('true', '1') and not TESTING
 
-# SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = os.environ.get('DEBUG', 'True') == 'True'
+SECRET_KEY = os.environ.get('SECRET_KEY', '').strip()
+if DEBUG or TESTING:
+    # A throwaway key. Restarting the local server signs local admin users out.
+    SECRET_KEY = SECRET_KEY or get_random_secret_key()
+elif len(SECRET_KEY) < 50 or SECRET_KEY.startswith('django-insecure-'):
+    # The old fallback key is in the public git history and must never be accepted again.
+    raise ImproperlyConfigured(
+        'Set SECRET_KEY to a new random value of at least 50 characters. '
+        'For local work, set DEBUG=True instead.'
+    )
 
-ALLOWED_HOSTS = os.environ.get('ALLOWED_HOSTS', '').split(',') if os.environ.get('ALLOWED_HOSTS') else []
+ALLOWED_HOSTS = [host.strip() for host in os.environ.get('ALLOWED_HOSTS', '').split(',') if host.strip()]
+if not DEBUG and not TESTING:
+    if not ALLOWED_HOSTS:
+        raise ImproperlyConfigured('Set ALLOWED_HOSTS to the host name of this API.')
+    if any(set(host) & set('*/: ') or host.startswith('.') for host in ALLOWED_HOSTS):
+        raise ImproperlyConfigured(
+            'ALLOWED_HOSTS takes exact host names separated by commas: no wildcards, https:// or ports.'
+        )
+
+    # Vercel ends HTTPS and sets this header itself. The admin's cookies then travel over HTTPS only.
+    SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
 
 
 # Application definition
@@ -50,16 +78,13 @@ MIDDLEWARE = [
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
 
-# CORS settings
+# CORS settings. Local addresses are allowed through DEBUG below, never in production.
 CORS_ALLOWED_ORIGINS = [
-    "http://localhost:3000",
-    "http://localhost:3001",
-    "http://127.0.0.1:3000",
-    "http://127.0.0.1:3001",
     "https://omaryahya.vercel.app",
 ]
 
-CORS_ALLOW_CREDENTIALS = True
+# The contact form is anonymous, so no other site ever needs to send cookies here.
+CORS_ALLOW_CREDENTIALS = False
 
 CORS_ALLOW_ALL_ORIGINS = DEBUG
 
@@ -98,19 +123,30 @@ WSGI_APPLICATION = 'backendcm.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/5.2/ref/settings/#databases
 
-DATABASE_URL = os.environ.get('DATABASE_URL')
+_SQLITE = {
+    'ENGINE': 'django.db.backends.sqlite3',
+    'NAME': BASE_DIR / 'db.sqlite3',
+}
+_remote = bool(DATABASE_URL) and urlsplit(DATABASE_URL).hostname not in (None, 'localhost', '127.0.0.1', '::1')
 
-if DATABASE_URL:
-    DATABASES = {
-        'default': dj_database_url.parse(DATABASE_URL, conn_max_age=600, ssl_require=True)
-    }
+if TESTING or (DEBUG and not DATABASE_URL):
+    # Tests always use SQLite in memory, whatever the environment says.
+    DATABASES = {'default': _SQLITE}
+elif not DATABASE_URL:
+    # Without this, production would accept messages into a file that disappears.
+    raise ImproperlyConfigured('Set DATABASE_URL in the environment. A value in .env is ignored.')
+elif DEBUG and _remote:
+    raise ImproperlyConfigured('DEBUG=True cannot be combined with a remote DATABASE_URL.')
 else:
     DATABASES = {
-        'default': {
-            'ENGINE': 'django.db.backends.sqlite3',
-            'NAME': BASE_DIR / 'db.sqlite3',
-        }
+        'default': dj_database_url.parse(DATABASE_URL, conn_max_age=600, ssl_require=_remote)
     }
+
+# Every API view is closed unless it opens itself, and errors come back as plain JSON.
+REST_FRAMEWORK = {
+    'DEFAULT_PERMISSION_CLASSES': ['rest_framework.permissions.IsAdminUser'],
+    'DEFAULT_RENDERER_CLASSES': ['rest_framework.renderers.JSONRenderer'],
+}
 
 
 # Password validation
